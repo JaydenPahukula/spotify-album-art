@@ -1,3 +1,5 @@
+"""Serial port and connection management"""
+
 import enum
 import logging
 import os
@@ -7,6 +9,7 @@ import time
 import serial.tools.list_ports
 from serial.serialutil import SerialException
 from serial.tools.list_ports_common import ListPortInfo
+
 from src.state import state
 
 BAUD_RATE = 115200
@@ -17,9 +20,9 @@ _connection_open_flag = threading.Event()
 
 
 class Msg(enum.Enum):
-    Test = 0
-    Image = 1
-    NoImage = 2
+    TEST = 0
+    IMAGE = 1
+    NO_IMAGE = 2
 
 
 def initialize_serial():
@@ -29,10 +32,10 @@ def initialize_serial():
     threading.Thread(target=_listener_thread, daemon=True).start()
     # check for a last used port
     try:
-        with open(LAST_PORT_PATH, "r") as file:
+        with open(LAST_PORT_PATH, "r", encoding="utf-8") as file:
             port = file.readline().strip()
         if len(port) > 0:
-            logging.info("Selected previously used port: " + port)
+            logging.info("Selected previously used port: %s", port)
             _switch_port(port)
     except FileNotFoundError:
         pass  # .port file does not exist
@@ -42,7 +45,7 @@ def get_port_list() -> list[ListPortInfo]:
     return sorted(serial.tools.list_ports.comports(), key=lambda port: port.device)
 
 
-def update_selected_port(port: str | None) -> bool:
+def update_selected_port(port: str | None) -> None:
     if port == state.serial_connection.port and state.serial_connection.is_open:
         return
     _switch_port(port, True)
@@ -50,7 +53,9 @@ def update_selected_port(port: str | None) -> bool:
 
 def _switch_port(new_port: str | None, notify_on_fail: bool = False):
     # switch ports in the background
-    threading.Thread(target=_switch_port_thread, args=[new_port, notify_on_fail], daemon=True).start()
+    threading.Thread(
+        target=_switch_port_thread, args=[new_port, notify_on_fail], daemon=True
+    ).start()
 
 
 def _switch_port_thread(new_port: str | None, notify_on_fail: bool):
@@ -65,7 +70,7 @@ def _switch_port_thread(new_port: str | None, notify_on_fail: bool):
     if conn.is_open:
         _connection_open_flag.clear()
         conn.close()
-        logging.info("Closed serial connection on " + conn.port)
+        logging.info("Closed serial connection on %s", conn.port)
 
     conn.port = new_port
 
@@ -75,10 +80,10 @@ def _switch_port_thread(new_port: str | None, notify_on_fail: bool):
             conn.open()
             time.sleep(2)
             _connection_open_flag.set()
-            logging.info("Opened serial connection on " + conn.port)
+            logging.info("Opened serial connection on %s", conn.port)
         except SerialException:
             _connection_open_flag.clear()
-            logging.info("Failed to open serial connection on " + conn.port)
+            logging.info("Failed to open serial connection on %s", conn.port)
             if notify_on_fail:
                 state.tray_icon.notify("Failed to connect to device on " + conn.port)
             conn.port = None
@@ -93,7 +98,7 @@ def _save_last_port(port: str | None):
     os.makedirs(os.path.dirname(LAST_PORT_PATH), exist_ok=True)
     # write file
     data = "" if port is None else port
-    with open(LAST_PORT_PATH, "w") as file:
+    with open(LAST_PORT_PATH, "w", encoding="utf-8") as file:
         file.write(data)
 
 
@@ -111,24 +116,24 @@ def _listener_thread():
             if len(data) == 0:
                 continue
             _process_message(data)
-        except (serial.SerialException, OSError):
+        except (SerialException, OSError):
             _connection_open_flag.clear()
             conn.close()
             state.tray_icon.update_menu()
-            logging.info("Lost serial connection on " + conn.port)
+            logging.info("Lost serial connection on %s", conn.port)
 
 
 def _process_message(msg: str):
-    logging.info("Yippee! Recieved message: " + msg)
+    logging.info("Yippee! Received message: %s", msg)
 
 
 def serial_send(msg: Msg, data: bytes | None = None):
     # TODO
-    if msg == Msg.Test:
+    if msg == Msg.TEST:
         pass
-    elif msg == Msg.Image:
+    elif msg == Msg.IMAGE:
         pass
-    elif msg == Msg.NoImage:
+    elif msg == Msg.NO_IMAGE:
         pass
     else:
         pass

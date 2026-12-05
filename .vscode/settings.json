@@ -2,9 +2,5 @@
     "python.analysis.extraPaths": [
         "${workspaceFolder}/desktop"
     ],
-    "ruff.lint.ignore": [
-        "LOG015",
-        "BLE001",
-        "S110"
-    ],
+    "black-formatter.args": ["--line-length", "100"],
 }

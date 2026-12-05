@@ -1,11 +1,14 @@
+"""System tray icon menu"""
+
 import logging
 import os
 
 import pystray
 from PIL import Image
 from serial.tools.list_ports_common import ListPortInfo
-from src.serial import Msg, get_port_list, serial_send, update_selected_port
-from src.state import exitApp, state
+
+from src.serial_comm import Msg, get_port_list, serial_send, update_selected_port
+from src.state import exit_app, state
 
 ICON_PATH: str = os.path.join(os.path.dirname(os.path.dirname(__file__)), "assets", "disk.png")
 
@@ -25,7 +28,7 @@ def init_tray_icon():
                 enabled=lambda _: not state.serial_establishing_connection,
             ),
             pystray.Menu.SEPARATOR,
-            pystray.MenuItem("Exit", exitApp),
+            pystray.MenuItem("Exit", exit_app),
         ),
     )
     state.tray_icon.run_detached()
@@ -58,13 +61,15 @@ def _mk_handle_select_port(port: ListPortInfo):
 
 
 def _handle_select_port(icon, port: ListPortInfo):
-    logging.info("User selected port: " + port.device)
+    logging.info("User selected port: %s", port.device)
     update_selected_port(port.device)
     icon.update_menu()
 
 
 def _mk_is_port_checked(port: ListPortInfo):
-    return lambda item: state.serial_connection.port == port.device and state.serial_connection.is_open
+    return (
+        lambda item: state.serial_connection.port == port.device and state.serial_connection.is_open
+    )
 
 
 def _handle_disconnect():
@@ -75,7 +80,7 @@ def _handle_disconnect():
 
 def _handle_test_button():
     logging.info("TEST")
-    serial_send(Msg.Test)
+    serial_send(Msg.TEST)
 
 
 def _handle_show_image():

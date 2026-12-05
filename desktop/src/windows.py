@@ -1,3 +1,5 @@
+"""Helpers for interacting with windows"""
+
 from winsdk.windows.media.control import (
     GlobalSystemMediaTransportControlsSessionManager,
     GlobalSystemMediaTransportControlsSessionMediaProperties,
@@ -12,7 +14,7 @@ async def get_spotify_media() -> GlobalSystemMediaTransportControlsSessionMediaP
             if session.source_app_user_model_id.lower() == "spotify.exe":
                 # found spotify session
                 return await session.try_get_media_properties_async()
-        except Exception:
+        except Exception:  # pylint: disable=broad-exception-caught
             pass
     # no spotify session
     return None

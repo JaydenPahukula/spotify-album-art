@@ -1,3 +1,5 @@
+"""Entry point that starts the tray icon, serial connection, and Spotify polling thread."""
+
 import argparse
 import ctypes
 import logging
@@ -7,8 +9,8 @@ import sys
 import time
 
 from src.background_thread import initialize_background_thread
-from src.serial import initialize_serial
-from src.state import exitApp, state
+from src.serial_comm import initialize_serial
+from src.state import exit_app, state
 from src.tray_icon import init_tray_icon
 
 try:
@@ -30,13 +32,13 @@ if __name__ == "__main__":
         level="INFO",
         format="%(asctime)s %(levelname)s: %(message)s",
         handlers=[
-            logging.FileHandler(LOG_FILE_PATH),
+            logging.FileHandler(LOG_FILE_PATH, encoding="utf-8"),
             *([logging.StreamHandler(sys.stdout)] if state.debug else []),
         ],
     )
 
-    signal.signal(signal.SIGINT, exitApp)
-    signal.signal(signal.SIGTERM, exitApp)
+    signal.signal(signal.SIGINT, exit_app)
+    signal.signal(signal.SIGTERM, exit_app)
 
     initialize_background_thread()
     initialize_serial()

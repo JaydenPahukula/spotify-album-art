@@ -1,3 +1,5 @@
+"""Shared application state and handlers"""
+
 import logging
 import threading
 from dataclasses import dataclass
@@ -23,8 +25,6 @@ class State:
 
     last_media_key: str | None = None
 
-    gui_icon_photo: ImageFile.ImageFile | None = None
-
     exited: bool = False
 
 
@@ -32,7 +32,7 @@ state = State()
 """Universal app state"""
 
 
-def exitApp(signum=None, frame=None):
+def exit_app(_signum=None, _frame=None):
     logging.info("Exiting")
     state.tray_icon.stop()
     state.exited = True

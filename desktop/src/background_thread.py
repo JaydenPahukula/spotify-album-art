@@ -1,13 +1,16 @@
+"""Background thread to poll Spotify for album art changes"""
+
 import asyncio
 import io
 import threading
 
 from PIL import Image
-from src.state import state
-from src.windows import convert_thumbnail_to_bytes, get_spotify_media
 from winsdk.windows.media.control import (
     GlobalSystemMediaTransportControlsSessionMediaProperties,
 )
+
+from src.state import state
+from src.windows import convert_thumbnail_to_bytes, get_spotify_media
 
 
 def initialize_background_thread():

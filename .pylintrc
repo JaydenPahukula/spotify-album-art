@@ -1,0 +1,9 @@
+[MAIN]
+source-roots=desktop
+
+[MESSAGES CONTROL]
+disable=
+    missing-class-docstring,
+    missing-module-docstring,
+    missing-function-docstring,
+    too-many-instance-attributes
