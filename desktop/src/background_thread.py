@@ -9,6 +9,7 @@ from winsdk.windows.media.control import (
     GlobalSystemMediaTransportControlsSessionMediaProperties,
 )
 
+from src.serial_comm import send_image
 from src.state import state
 from src.windows import convert_thumbnail_to_bytes, get_spotify_media
 
@@ -25,8 +26,8 @@ def initialize_background_thread():
 def _background_thread():
     while not state.background_stop_event.is_set():
         _background_thread_task()
-        # wait 3 seconds, or until background_stop_event
-        state.background_stop_event.wait(timeout=3)
+        # wait 2 seconds, or until background_stop_event
+        state.background_stop_event.wait(timeout=2)
 
 
 def _background_thread_task():
@@ -36,8 +37,8 @@ def _background_thread_task():
         if state.last_media_key is not None:
             state.last_media_key = None
             state.image = None
-            # clear the panel
-            # TODO
+            state.tray_icon.update_menu()
+            send_image(None)
         return
 
     # check if changed
@@ -48,17 +49,11 @@ def _background_thread_task():
 
     # new thumbnail image
     image_bytes = asyncio.run(convert_thumbnail_to_bytes(media.thumbnail))
-    state.image = Image.open(io.BytesIO(image_bytes))
-    state.image.load()
-    state.image = state.image.convert("RGB").resize((64, 64))
-    # convert image to bytes
-    data = bytearray()
-    for r, g, b in state.image.getdata():
-        rgb565 = ((r & 0xF8) << 8) | ((g & 0xFC) << 3) | (b >> 3)
-        data.append(rgb565 & 0xFF)
-        data.append((rgb565 >> 8) & 0xFF)
-    # send image to the panel
-    # TODO  send(bytes(data))
+    image = Image.open(io.BytesIO(image_bytes))
+    image.load()
+    state.image = image.convert("RGB").resize((64, 64))
+    state.tray_icon.update_menu()
+    send_image(state.image)
 
 
 # get a key that tries to uniquely identify the current media, so we can tell if the media changed

@@ -7,10 +7,17 @@ import pystray
 from PIL import Image
 from serial.tools.list_ports_common import ListPortInfo
 
-from src.serial_comm import Msg, get_port_list, serial_send, update_selected_port
+from src.serial_comm import (
+    Msg,
+    get_port_list,
+    serial_send,
+    set_brightness,
+    update_selected_port,
+)
 from src.state import exit_app, state
 
 ICON_PATH: str = os.path.join(os.path.dirname(os.path.dirname(__file__)), "assets", "disk.png")
+BRIGHTNESS_LEVELS = [100, 75, 50, 25, 10]
 
 
 def init_tray_icon():
@@ -19,13 +26,39 @@ def init_tray_icon():
         Image.open(ICON_PATH),
         "Spotify Album Art",
         pystray.Menu(
-            pystray.MenuItem("Button", _handle_test_button),
-            pystray.MenuItem("Show Image", _handle_show_image),
+            pystray.MenuItem("Debug", _handle_test_button),
+            pystray.MenuItem(
+                "Show Current Image",
+                _handle_show_image,
+                enabled=lambda _: state.image is not None,
+            ),
             pystray.Menu.SEPARATOR,
             pystray.MenuItem(
-                "Select USB Port",
+                lambda _: (
+                    "Connecting..."
+                    if state.serial_establishing_connection
+                    else (
+                        f"Connected on {state.serial_connection.port}"
+                        if state.serial_connection.is_open
+                        else "No device connected"
+                    )
+                ),
                 pystray.Menu(_rebuild_port_menu),
                 enabled=lambda _: not state.serial_establishing_connection,
+            ),
+            pystray.MenuItem(
+                lambda _: f"Brightness: {state.brightness}%",
+                pystray.Menu(
+                    *[
+                        pystray.MenuItem(
+                            f"{level}%",
+                            _mk_handle_brightness(level),
+                            checked=_mk_is_brightness_checked(level),
+                            radio=True,
+                        )
+                        for level in BRIGHTNESS_LEVELS
+                    ]
+                ),
             ),
             pystray.Menu.SEPARATOR,
             pystray.MenuItem("Exit", exit_app),
@@ -76,6 +109,20 @@ def _handle_disconnect():
     logging.info("User selected disconnect")
     update_selected_port(None)
     state.tray_icon.update_menu()
+
+
+def _mk_handle_brightness(level: int):
+    return lambda icon, item: _handle_brightness(icon, level)
+
+
+def _handle_brightness(icon, level: int):
+    logging.info("User selected brightness: %d%%", level)
+    set_brightness(level)
+    icon.update_menu()
+
+
+def _mk_is_brightness_checked(level: int):
+    return lambda item: state.brightness == level
 
 
 def _handle_test_button():

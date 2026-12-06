@@ -15,6 +15,10 @@ class State:
 
     serial_establishing_connection: bool = False
     serial_connection = serial.Serial()
+    serial_last_packet: bytes | None = None
+    serial_retries: int = 0
+
+    brightness: int = 25  # percent
 
     background_stop_event: threading.Event = None
     background_thread: threading.Thread = None

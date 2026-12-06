@@ -40,9 +40,9 @@ if __name__ == "__main__":
     signal.signal(signal.SIGINT, exit_app)
     signal.signal(signal.SIGTERM, exit_app)
 
+    init_tray_icon()
     initialize_background_thread()
     initialize_serial()
-    init_tray_icon()
 
     logging.info("Started")
 

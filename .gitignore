@@ -1,4 +1,5 @@
 .venv
 .port
+.brightness
 *.log
 __pycache__

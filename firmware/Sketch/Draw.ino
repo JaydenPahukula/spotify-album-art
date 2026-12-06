@@ -1,4 +1,21 @@
 
+// last album art received, in RGB565
+uint16_t image[PANEL_WIDTH * PANEL_HEIGHT];
+bool has_image = false;
+
+// draw the album art, or clear the panel if there is none
+void drawImage() {
+  if (!has_image) {
+    dma_display->clearScreen();
+    return;
+  }
+  for (int y = 0; y < PANEL_HEIGHT; y++) {
+    for (int x = 0; x < PANEL_WIDTH; x++) {
+      dma_display->drawPixel(x, y, image[y * PANEL_WIDTH + x]);
+    }
+  }
+}
+
 // draw a test image to the panel
 void drawTest() {
   int x, w;
