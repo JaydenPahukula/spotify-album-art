@@ -14,8 +14,8 @@ from serial.tools.list_ports_common import ListPortInfo
 from src.state import state
 
 BAUD_RATE = 230400
-LAST_PORT_PATH: str = os.path.join(os.path.dirname(os.path.dirname(__file__)), ".port")
-BRIGHTNESS_PATH: str = os.path.join(os.path.dirname(os.path.dirname(__file__)), ".brightness")
+LAST_PORT_PATH: str = os.path.join(os.path.dirname(os.path.dirname(__file__)), "port.txt")
+BRIGHTNESS_PATH: str = os.path.join(os.path.dirname(os.path.dirname(__file__)), "brightness.txt")
 
 PACKET_START = b"\xab\xcd"
 MAX_RETRIES = 3
